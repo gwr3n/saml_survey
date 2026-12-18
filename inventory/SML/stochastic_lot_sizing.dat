@@ -1,0 +1,33 @@
+param T := 5;
+param initialInventory := 0;
+
+param: setupCost unitCost holdingCost productionBound :=
+    1       100      4.0         0.5              90
+    2        90      4.2         0.6              70
+    3       110      3.8         0.4              55
+    4        80      4.1         0.7              30
+    5        95      3.9         0.5              20;
+
+set Nodes := n1 n2 n3h n3l
+    n4hh n4hl n4lh n4ll
+    n5hh n5hl n5lh n5ll
+    n6hh n6hl n6lh n6ll;
+
+# Demand is observed on arrival at each node after the root.
+param: parent conditionalProbability demand :=
+    n1    "null"  1    0
+    n2    n1      1   20
+    n3h   n2      0.5 15
+    n3l   n2      0.5 10
+    n4hh  n3h     0.5 25
+    n4hl  n3h     0.5 20
+    n4lh  n3l     0.5 25
+    n4ll  n3l     0.5 20
+    n5hh  n4hh    1   10
+    n5hl  n4hl    1   10
+    n5lh  n4lh    1   10
+    n5ll  n4ll    1   10
+    n6hh  n5hh    1   20
+    n6hl  n5hl    1   20
+    n6lh  n5lh    1   20
+    n6ll  n5ll    1   20;

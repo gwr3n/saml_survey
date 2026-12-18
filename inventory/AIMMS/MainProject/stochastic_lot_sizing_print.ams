@@ -1,0 +1,159 @@
+## ams_version=1.0
+
+Model StochasticLotSizing {
+    Set Periods {
+        SubsetOf: Integers;
+        Index: t;
+        Property: ElementsAreNumerical;
+        Definition: data {1..5};
+    }
+    Set Stages {
+        SubsetOf: Integers;
+        Index: k;
+        Property: ElementsAreNumerical;
+        Definition: data {1..6};
+    }
+    Set Scenarios {
+        SubsetOf: AllStochasticScenarios;
+        Index: s;
+    }
+
+    Parameter ScenarioProbability {
+        IndexDomain: s;
+        Definition: 0.25;
+    }
+    ElementParameter ScenarioTreeMap {
+        IndexDomain: (s,k);
+        Range: Scenarios;
+    }
+    Parameter SetupCost {
+        IndexDomain: t;
+        InitialData: data {1:100, 2:90, 3:110, 4:80, 5:95};
+    }
+    Parameter UnitCost {
+        IndexDomain: t;
+        InitialData: data {1:4.0, 2:4.2, 3:3.8, 4:4.1, 5:3.9};
+    }
+    Parameter HoldingCost {
+        IndexDomain: t;
+        InitialData: data {1:0.5, 2:0.6, 3:0.4, 4:0.7, 5:0.5};
+    }
+    Parameter ProductionBound {
+        IndexDomain: t;
+        InitialData: data {1:90, 2:70, 3:55, 4:30, 5:20};
+    }
+    Parameter Demand {
+        IndexDomain: t;
+        Property: Stochastic;
+        InitialData: data {1:20, 2:15, 3:25, 4:10, 5:20};
+    }
+    Parameter ProductionStage {
+        IndexDomain: t;
+        Definition: Ord(t);
+    }
+    Parameter InventoryStage {
+        IndexDomain: t;
+        Definition: ProductionStage(t) + 1;
+    }
+
+    Variable Production {
+        IndexDomain: t;
+        Range: Integer;
+        Property: Stochastic;
+        Stage: ProductionStage(t);
+    }
+    Variable Setup {
+        IndexDomain: t;
+        Range: Binary;
+        Property: Stochastic;
+        Stage: ProductionStage(t);
+    }
+    Variable Inventory {
+        IndexDomain: t;
+        Range: nonnegative;
+        Property: Stochastic;
+        Stage: InventoryStage(t);
+    }
+
+    Constraint Balance {
+        IndexDomain: t;
+        Definition: Inventory(t) =
+            (if Ord(t) > 1 then Inventory(t-1) else 0 endif)
+            + Production(t) - Demand(t);
+    }
+    Constraint SetupUpper {
+        IndexDomain: t;
+        Definition: Production(t) <= ProductionBound(t) * Setup(t);
+    }
+    Constraint SetupLower {
+        IndexDomain: t;
+        Definition: Setup(t) <= Production(t);
+    }
+
+    Variable TotalCost {
+        Definition: sum(t, SetupCost(t) * Setup(t) +
+            UnitCost(t) * Production(t) + HoldingCost(t) * Inventory(t));
+    }
+
+    MathematicalProgram LotSizing {
+        Objective: TotalCost;
+        Direction: minimize;
+        Type: MIP;
+    }
+
+    Parameter ExpectedCost;
+
+    File ResultWindow {
+        Name: "Stochastic lot-sizing results";
+        Device: window;
+        Mode: replace;
+    }
+
+    Procedure MainExecution {
+        Body: {
+            AllStochasticScenarios := AllStochasticScenarios
+                + {'hh', 'hl', 'lh', 'll'};
+
+            Scenarios := {'hh', 'hl', 'lh', 'll'};
+
+            Demand.Stochastic(s,t) := Demand(t);
+            Demand.Stochastic('lh','2') := 10;
+            Demand.Stochastic('ll','2') := 10;
+            Demand.Stochastic('hl','3') := 20;
+            Demand.Stochastic('ll','3') := 20;
+
+            ! Group scenarios by the demand observed at each stage.
+            ScenarioTreeMap(s,k) := s;
+            ScenarioTreeMap(s,k) | Ord(k) <= 2 := 'hh';
+            ScenarioTreeMap(s,'3') :=
+                if s = 'hh' or s = 'hl' then 'hh' else 'lh' endif;
+
+            StochasticProgram := GMP::Instance::GenerateStochasticProgram(
+                LotSizing, AllStochasticParameters, AllStochasticVariables,
+                Scenarios, ScenarioProbability, ScenarioTreeMap, "Expected");
+
+            if not GMP::Instance::Solve(StochasticProgram) then
+                raise error "Could not solve the stochastic lot-sizing model.";
+            endif;
+
+            ExpectedCost := TotalCost.Stochastic('Expected');
+
+            put ResultWindow;
+            put "Expected objective value: ", ExpectedCost, /, /;
+            for (s) do
+                put "Scenario: ", s, /;
+                put "Period  Production  Setup  Inventory", /;
+                for (t) do
+                    put t, "  ", Production.Stochastic(s,t), "  ",
+                        Setup.Stochastic(s,t), "  ", Inventory.Stochastic(s,t), /;
+                endfor;
+                put /;
+            endfor;
+            putclose ResultWindow;
+        }
+
+        ElementParameter StochasticProgram {
+            Range: AllGeneratedMathematicalPrograms;
+        }
+    }
+}

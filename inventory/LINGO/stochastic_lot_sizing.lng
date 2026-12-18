@@ -1,0 +1,78 @@
+MODEL:
+SETS:
+  PERIOD /1..5/: SETUP_COST, UNIT_COST, HOLD_COST, CAPACITY,
+                  KNOWN_DEMAND, ORDER_STAGE, STOCK_STAGE,
+                  PRODUCTION, SETUP, INVENTORY;
+  OUTCOME /HIGH, LOW/: PROBABILITY, OUTCOME_D2, OUTCOME_D3;
+ENDSETS
+
+DATA:
+  INITIAL_STOCK = 0;
+  SETUP_COST    = 100  90 110  80  95;
+  UNIT_COST     = 4.0 4.2 3.8 4.1 3.9;
+  HOLD_COST     = 0.5 0.6 0.4 0.7 0.5;
+  CAPACITY      =  90  70  55  30  20;
+  KNOWN_DEMAND  =  20   0   0  10  20;
+  ORDER_STAGE   =   0   0   1   2   2;
+  STOCK_STAGE   =   0   1   2   2   2;
+  PROBABILITY   = 0.5 0.5;
+  OUTCOME_D2    = 15 10;
+  OUTCOME_D3    = 25 20;
+ENDDATA
+
+MIN = @SUM(PERIOD(T): SETUP_COST(T) * SETUP(T)
+                    + UNIT_COST(T) * PRODUCTION(T)
+                    + HOLD_COST(T) * INVENTORY(T));
+
+INVENTORY(1) = INITIAL_STOCK + PRODUCTION(1) - KNOWN_DEMAND(1);
+INVENTORY(2) = INVENTORY(1) + PRODUCTION(2) - D2;
+INVENTORY(3) = INVENTORY(2) + PRODUCTION(3) - D3;
+@FOR(PERIOD(T) | T #GT# 3:
+  INVENTORY(T) = INVENTORY(T - 1) + PRODUCTION(T) - KNOWN_DEMAND(T)
+);
+
+! With setups fixed, cumulative production has integral difference bounds;
+@FOR(PERIOD(T):
+  SETUP(T) <= PRODUCTION(T);
+  PRODUCTION(T) <= CAPACITY(T) * SETUP(T);
+  @BIN(SETUP(T));
+);
+
+! Start a new stage after observing demand in period 2 and again in period 3;
+@FOR(PERIOD(T):
+  @SPSTGVAR(ORDER_STAGE(T), SETUP(T));
+  @SPSTGVAR(ORDER_STAGE(T), PRODUCTION(T));
+  @SPSTGVAR(STOCK_STAGE(T), INVENTORY(T));
+);
+
+@SPSTGRNDV(1, D2);
+@SPSTGRNDV(2, D3);
+@SPDISTTABLE(OUTCOME_D2, D2, PROBABILITY);
+@SPDISTTABLE(OUTCOME_D3, D3, PROBABILITY);
+
+CALC:
+  @SOLVE();
+  @WRITE('Solver status: ', @STATUS(), @NEWLINE(1));
+  @IFC(@STATUS() #EQ# 0:
+    @WRITE('scenario,probability,d2,d3,period,setup,production,inventory', @NEWLINE(1));
+    EXPECTED_COST = 0;
+    S = 1;
+    @WHILE(S #LE# @SPNUMSCENE():
+      @SPLOADSCENE(S);
+      EXPECTED_COST = EXPECTED_COST + @SPPRBSCENE(S) *
+        @SUM(PERIOD(T): SETUP_COST(T) * SETUP(T)
+                      + UNIT_COST(T) * PRODUCTION(T)
+                      + HOLD_COST(T) * INVENTORY(T));
+      @FOR(PERIOD(T):
+        @WRITE(@FORMAT(S, '1.0f'), ',', @FORMAT(@SPPRBSCENE(S), '4.2f'), ',',
+               @FORMAT(D2, '2.0f'), ',', @FORMAT(D3, '2.0f'), ',',
+               @FORMAT(T, '1.0f'), ',', @FORMAT(SETUP(T), '1.0f'), ',',
+               @FORMAT(PRODUCTION(T), '9.6f'), ',', @FORMAT(INVENTORY(T), '9.6f'),
+               @NEWLINE(1));
+      );
+      S = S + 1;
+    );
+    @WRITE('Expected cost: ', @FORMAT(EXPECTED_COST, '7.3f'), @NEWLINE(1));
+  );
+ENDCALC
+END

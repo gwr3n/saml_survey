@@ -1,0 +1,50 @@
+set Stages := S1 S2 S3 S4 S5 S6 ;
+
+set Nodes := root n2 n3h n3l
+             n4hh n4hl n4lh n4ll
+             n5hh n5hl n5lh n5ll
+             n6hh n6hl n6lh n6ll ;
+
+param: NodeStage ConditionalProbability :=
+    root S1 1
+    n2   S2 1
+    n3h  S3 0.5
+    n3l  S3 0.5
+    n4hh S4 0.5
+    n4hl S4 0.5
+    n4lh S4 0.5
+    n4ll S4 0.5
+    n5hh S5 1
+    n5hl S5 1
+    n5lh S5 1
+    n5ll S5 1
+    n6hh S6 1
+    n6hl S6 1
+    n6lh S6 1
+    n6ll S6 1 ;
+
+set Children[root] := n2 ;
+set Children[n2]   := n3h n3l ;
+set Children[n3h]  := n4hh n4hl ;
+set Children[n3l]  := n4lh n4ll ;
+set Children[n4hh] := n5hh ;
+set Children[n4hl] := n5hl ;
+set Children[n4lh] := n5lh ;
+set Children[n4ll] := n5ll ;
+set Children[n5hh] := n6hh ;
+set Children[n5hl] := n6hl ;
+set Children[n5lh] := n6lh ;
+set Children[n5ll] := n6ll ;
+
+set Scenarios := hh hl lh ll ;
+param ScenarioLeafNode := hh n6hh hl n6hl lh n6lh ll n6ll ;
+
+set StageVariables[S1] := production[1] setup[1] ;
+set StageVariables[S2] := production[2] setup[2] inventory[1] ;
+set StageVariables[S3] := production[3] setup[3] inventory[2] ;
+set StageVariables[S4] := production[4] setup[4] inventory[3] ;
+set StageVariables[S5] := production[5] setup[5] inventory[4] ;
+set StageVariables[S6] := inventory[5] ;
+
+param StageCost := S1 stage_cost[1] S2 stage_cost[2] S3 stage_cost[3]
+                   S4 stage_cost[4] S5 stage_cost[5] S6 stage_cost[6] ;

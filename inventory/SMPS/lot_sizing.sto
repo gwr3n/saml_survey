@@ -1,0 +1,10 @@
+STOCH         LOTSIZE
+SCENARIOS     DISCRETE
+ SC hh        'ROOT'    0.25      P1
+ SC hl        hh        0.25      P4
+    RHS       BAL3      20
+ SC lh        hh        0.25      P3
+    RHS       BAL2      10
+ SC ll        lh        0.25      P4
+    RHS       BAL3      20
+ENDATA

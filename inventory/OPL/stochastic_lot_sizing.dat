@@ -1,0 +1,32 @@
+T = 5;
+initialInventory = 0;
+Scenarios = { "hh", "hl", "lh", "ll" };
+
+// Link setup and production using pre-period history.
+Linked = {
+  <1, "hh", "hl">,
+  <1, "hh", "lh">,
+  <1, "hh", "ll">,
+  <2, "hh", "hl">,
+  <2, "hh", "lh">,
+  <2, "hh", "ll">,
+  <3, "hh", "hl">,
+  <3, "lh", "ll">
+};
+
+// Maximum total remaining demand across scenarios.
+productionBound = [90, 70, 55, 30, 20];
+
+probability = [0.25, 0.25, 0.25, 0.25];
+
+demand = [
+  [20, 20, 20, 20],
+  [15, 15, 10, 10],
+  [25, 20, 25, 20],
+  [10, 10, 10, 10],
+  [20, 20, 20, 20]
+];
+
+setupCost = [100, 90, 110, 80, 95];
+unitCost = [4.0, 4.2, 3.8, 4.1, 3.9];
+holdingCost = [0.5, 0.6, 0.4, 0.7, 0.5];

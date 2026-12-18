@@ -1,0 +1,64 @@
+model "Stochastic lot sizing"
+ uses "mmsp"
+
+ declarations
+  T = 5
+  Periods = 1..T
+  Stages = 1..T+1
+  Outcomes = 1..2
+  initialInventory = 0
+  setupCost, unitCost, holdingCost: array(Periods) of real
+  values, probabilities: array(Outcomes) of real
+  randomDemand: array(2..3) of sprand
+  demand: array(Periods) of sprandexp
+  capacity: array(Periods) of real
+  production, inventory, setup: array(Periods) of spvar
+  Balance, SetupUpper, SetupLower: array(Periods) of splinctr
+  TotalCost: splinctr
+ end-declarations
+
+ setupCost := [100, 90, 110, 80, 95]
+ unitCost := [4.0, 4.2, 3.8, 4.1, 3.9]
+ holdingCost := [0.5, 0.6, 0.4, 0.7, 0.5]
+
+ spsetstages(Stages)
+ forall(t in Periods) do
+  spsetstage(production(t), t)
+  spsetstage(inventory(t), t+1)
+  spsetstage(setup(t), t)
+  production(t) is_integer
+  inventory(t) is_integer
+  setup(t) is_binary
+ end-do
+ forall(t in 2..3) spsetstage(randomDemand(t), t+1)
+
+ probabilities := [0.5, 0.5]
+ values := [15, 10]
+ spsetdist(randomDemand(2), values, probabilities)
+ values := [25, 20]
+ spsetdist(randomDemand(3), values, probabilities)
+
+ demand(1) := 20
+ forall(t in 2..3) demand(t) := randomDemand(t)
+ demand(4) := 10
+ demand(5) := 20
+
+ ! Maximum remaining demand permits stock carried past low-demand outcomes.
+ capacity := [90, 70, 55, 30, 20]
+
+ spgenexhtree
+
+ Balance(1) := initialInventory + production(1) - demand(1) = inventory(1)
+ forall(t in 2..T)
+  Balance(t) := inventory(t-1) + production(t) - demand(t) = inventory(t)
+ forall(t in Periods) do
+  SetupUpper(t) := production(t) <= capacity(t)*setup(t)
+  SetupLower(t) := setup(t) <= production(t)
+ end-do
+ TotalCost := sum(t in Periods) (setupCost(t)*setup(t) +
+              unitCost(t)*production(t) + holdingCost(t)*inventory(t))
+
+ setparam("xsp_scen_based", false)
+ minimize(TotalCost)
+ writeln("Expected total cost: ", getobjval)
+end-model

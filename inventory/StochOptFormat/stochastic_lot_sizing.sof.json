@@ -1,0 +1,492 @@
+{
+  "name": "stochastic_lot_sizing",
+  "version": {"major": 1, "minor": 0},
+  "root": {"state_variables": {"stock": 0.0}, "successors": {"1": 1.0}},
+  "nodes": {
+    "1": {
+      "subproblem": "1",
+      "successors": {"2": 1.0},
+      "realizations": [{"probability": 1.0, "support": {"demand": 0}}]
+    },
+    "2": {
+      "subproblem": "2",
+      "successors": {"3": 1.0},
+      "realizations": [{"probability": 1.0, "support": {"demand": 20}}]
+    },
+    "3": {
+      "subproblem": "3",
+      "successors": {"4": 1.0},
+      "realizations": [
+        {"probability": 0.5, "support": {"demand": 10}},
+        {"probability": 0.5, "support": {"demand": 15}}
+      ]
+    },
+    "4": {
+      "subproblem": "4",
+      "successors": {"5": 1.0},
+      "realizations": [
+        {"probability": 0.5, "support": {"demand": 20}},
+        {"probability": 0.5, "support": {"demand": 25}}
+      ]
+    },
+    "5": {
+      "subproblem": "5",
+      "successors": {"6": 1.0},
+      "realizations": [{"probability": 1.0, "support": {"demand": 10}}]
+    },
+    "6": {"subproblem": "6", "realizations": [{"probability": 1.0, "support": {"demand": 20}}]}
+  },
+  "subproblems": {
+    "1": {
+      "state_variables": {"stock": {"in": "stock_in", "out": "stock_out"}},
+      "random_variables": ["demand"],
+      "subproblem": {
+        "version": {"major": 1, "minor": 9},
+        "variables": [
+          {"name": "stock_in"},
+          {"name": "stock_out"},
+          {"name": "demand"},
+          {"name": "production"},
+          {"name": "setup"}
+        ],
+        "objective": {
+          "function": {
+            "constant": 0,
+            "terms": [
+              {"coefficient": 4, "variable": "production"},
+              {"coefficient": 100, "variable": "setup"}
+            ],
+            "type": "ScalarAffineFunction"
+          },
+          "sense": "min"
+        },
+        "constraints": [
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "stock_in"},
+                {"coefficient": 1, "variable": "stock_out"},
+                {"coefficient": 1, "variable": "demand"},
+                {"coefficient": -1, "variable": "production"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "EqualTo", "value": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [{"coefficient": 1, "variable": "stock_out"}],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"lower": 20, "type": "GreaterThan"}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "production"},
+                {"coefficient": 1, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": 1, "variable": "production"},
+                {"coefficient": -90, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {"name": "stock_out", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {
+            "function": {"name": "production", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {"function": {"name": "stock_out", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "production", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "setup", "type": "Variable"}, "set": {"type": "ZeroOne"}}
+        ]
+      }
+    },
+    "2": {
+      "state_variables": {"stock": {"in": "stock_in", "out": "stock_out"}},
+      "random_variables": ["demand"],
+      "subproblem": {
+        "version": {"major": 1, "minor": 9},
+        "variables": [
+          {"name": "stock_in"},
+          {"name": "stock_out"},
+          {"name": "demand"},
+          {"name": "production"},
+          {"name": "setup"}
+        ],
+        "objective": {
+          "function": {
+            "constant": 0,
+            "terms": [
+              {"coefficient": 0.5, "variable": "stock_in"},
+              {"coefficient": -0.5, "variable": "demand"},
+              {"coefficient": 4.2, "variable": "production"},
+              {"coefficient": 90, "variable": "setup"}
+            ],
+            "type": "ScalarAffineFunction"
+          },
+          "sense": "min"
+        },
+        "constraints": [
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "stock_in"},
+                {"coefficient": 1, "variable": "stock_out"},
+                {"coefficient": 1, "variable": "demand"},
+                {"coefficient": -1, "variable": "production"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "EqualTo", "value": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [{"coefficient": 1, "variable": "stock_out"}],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"lower": 15, "type": "GreaterThan"}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "production"},
+                {"coefficient": 1, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": 1, "variable": "production"},
+                {"coefficient": -70, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {"name": "stock_out", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {
+            "function": {"name": "production", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {"function": {"name": "stock_out", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "production", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "setup", "type": "Variable"}, "set": {"type": "ZeroOne"}}
+        ]
+      }
+    },
+    "3": {
+      "state_variables": {"stock": {"in": "stock_in", "out": "stock_out"}},
+      "random_variables": ["demand"],
+      "subproblem": {
+        "version": {"major": 1, "minor": 9},
+        "variables": [
+          {"name": "stock_in"},
+          {"name": "stock_out"},
+          {"name": "demand"},
+          {"name": "production"},
+          {"name": "setup"}
+        ],
+        "objective": {
+          "function": {
+            "constant": 0,
+            "terms": [
+              {"coefficient": 0.6, "variable": "stock_in"},
+              {"coefficient": -0.6, "variable": "demand"},
+              {"coefficient": 3.8, "variable": "production"},
+              {"coefficient": 110, "variable": "setup"}
+            ],
+            "type": "ScalarAffineFunction"
+          },
+          "sense": "min"
+        },
+        "constraints": [
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "stock_in"},
+                {"coefficient": 1, "variable": "stock_out"},
+                {"coefficient": 1, "variable": "demand"},
+                {"coefficient": -1, "variable": "production"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "EqualTo", "value": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [{"coefficient": 1, "variable": "stock_out"}],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"lower": 25, "type": "GreaterThan"}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "production"},
+                {"coefficient": 1, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": 1, "variable": "production"},
+                {"coefficient": -55, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {"name": "stock_out", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {
+            "function": {"name": "production", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {"function": {"name": "stock_out", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "production", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "setup", "type": "Variable"}, "set": {"type": "ZeroOne"}}
+        ]
+      }
+    },
+    "4": {
+      "state_variables": {"stock": {"in": "stock_in", "out": "stock_out"}},
+      "random_variables": ["demand"],
+      "subproblem": {
+        "version": {"major": 1, "minor": 9},
+        "variables": [
+          {"name": "stock_in"},
+          {"name": "stock_out"},
+          {"name": "demand"},
+          {"name": "production"},
+          {"name": "setup"}
+        ],
+        "objective": {
+          "function": {
+            "constant": 0,
+            "terms": [
+              {"coefficient": 0.4, "variable": "stock_in"},
+              {"coefficient": -0.4, "variable": "demand"},
+              {"coefficient": 4.1, "variable": "production"},
+              {"coefficient": 80, "variable": "setup"}
+            ],
+            "type": "ScalarAffineFunction"
+          },
+          "sense": "min"
+        },
+        "constraints": [
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "stock_in"},
+                {"coefficient": 1, "variable": "stock_out"},
+                {"coefficient": 1, "variable": "demand"},
+                {"coefficient": -1, "variable": "production"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "EqualTo", "value": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [{"coefficient": 1, "variable": "stock_out"}],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"lower": 10, "type": "GreaterThan"}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "production"},
+                {"coefficient": 1, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": 1, "variable": "production"},
+                {"coefficient": -30, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {"name": "stock_out", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {
+            "function": {"name": "production", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {"function": {"name": "stock_out", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "production", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "setup", "type": "Variable"}, "set": {"type": "ZeroOne"}}
+        ]
+      }
+    },
+    "5": {
+      "state_variables": {"stock": {"in": "stock_in", "out": "stock_out"}},
+      "random_variables": ["demand"],
+      "subproblem": {
+        "version": {"major": 1, "minor": 9},
+        "variables": [
+          {"name": "stock_in"},
+          {"name": "stock_out"},
+          {"name": "demand"},
+          {"name": "production"},
+          {"name": "setup"}
+        ],
+        "objective": {
+          "function": {
+            "constant": 0,
+            "terms": [
+              {"coefficient": 0.7, "variable": "stock_in"},
+              {"coefficient": -0.7, "variable": "demand"},
+              {"coefficient": 3.9, "variable": "production"},
+              {"coefficient": 95, "variable": "setup"}
+            ],
+            "type": "ScalarAffineFunction"
+          },
+          "sense": "min"
+        },
+        "constraints": [
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "stock_in"},
+                {"coefficient": 1, "variable": "stock_out"},
+                {"coefficient": 1, "variable": "demand"},
+                {"coefficient": -1, "variable": "production"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "EqualTo", "value": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [{"coefficient": 1, "variable": "stock_out"}],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"lower": 20, "type": "GreaterThan"}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "production"},
+                {"coefficient": 1, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": 1, "variable": "production"},
+                {"coefficient": -20, "variable": "setup"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "LessThan", "upper": 0}
+          },
+          {
+            "function": {"name": "stock_out", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {
+            "function": {"name": "production", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {"function": {"name": "stock_out", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "production", "type": "Variable"}, "set": {"type": "Integer"}},
+          {"function": {"name": "setup", "type": "Variable"}, "set": {"type": "ZeroOne"}}
+        ]
+      }
+    },
+    "6": {
+      "state_variables": {"stock": {"in": "stock_in", "out": "stock_out"}},
+      "random_variables": ["demand"],
+      "subproblem": {
+        "version": {"major": 1, "minor": 9},
+        "variables": [{"name": "stock_in"}, {"name": "stock_out"}, {"name": "demand"}],
+        "objective": {
+          "function": {
+            "constant": 0,
+            "terms": [
+              {"coefficient": 0.5, "variable": "stock_in"},
+              {"coefficient": -0.5, "variable": "demand"}
+            ],
+            "type": "ScalarAffineFunction"
+          },
+          "sense": "min"
+        },
+        "constraints": [
+          {
+            "function": {
+              "constant": 0,
+              "terms": [
+                {"coefficient": -1, "variable": "stock_in"},
+                {"coefficient": 1, "variable": "stock_out"},
+                {"coefficient": 1, "variable": "demand"}
+              ],
+              "type": "ScalarAffineFunction"
+            },
+            "set": {"type": "EqualTo", "value": 0}
+          },
+          {
+            "function": {"name": "stock_out", "type": "Variable"},
+            "set": {"lower": 0, "type": "GreaterThan"}
+          },
+          {"function": {"name": "stock_out", "type": "Variable"}, "set": {"type": "Integer"}}
+        ]
+      }
+    }
+  }
+}

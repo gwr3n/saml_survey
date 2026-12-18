@@ -1,0 +1,78 @@
+
+Solve problem 'Stochastic LotSizing' with 39 rows, 39 columns (12 binaries, 12 generals), and 92 nonzeros.
+Version identifier: 22.1.0.0 | 2022-03-09 | 1a383f8ce
+CPXPARAM_Benders_Strategy                        -1
+CPXPARAM_MultiObjective_Display                  0
+CPXPARAM_MIP_Display                             3
+CPXPARAM_MIP_Strategy_CallbackReducedLP          0
+CPXPARAM_TimeLimit                               2147483647
+CPXPARAM_MIP_Tolerances_AbsMIPGap                0
+CPXPARAM_MIP_Tolerances_MIPGap                   1e-13
+Legacy callback                                  i
+Tried aggregator 2 times.
+MIP Presolve eliminated 2 rows and 1 columns.
+Aggregator did 5 substitutions.
+Reduced MIP has 32 rows, 33 columns, and 78 nonzeros.
+Reduced MIP has 11 binaries, 12 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.00 sec. (0.08 ticks)
+Found incumbent of value 1930.500000 after 0.00 sec. (0.10 ticks)
+Probing time = 0.00 sec. (0.01 ticks)
+Tried aggregator 2 times.
+Aggregator did 4 substitutions.
+Reduced MIP has 28 rows, 29 columns, and 78 nonzeros.
+Reduced MIP has 11 binaries, 18 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.00 sec. (0.06 ticks)
+Probing time = 0.00 sec. (0.01 ticks)
+Tried aggregator 1 time.
+Detecting symmetries...
+Reduced MIP has 28 rows, 29 columns, and 78 nonzeros.
+Reduced MIP has 11 binaries, 18 generals, 0 SOSs, and 0 indicators.
+Presolve time = 0.00 sec. (0.05 ticks)
+Probing time = 0.00 sec. (0.01 ticks)
+MIP emphasis: balance optimality and feasibility.
+MIP search method: dynamic search.
+Parallel mode: deterministic, using up to 32 threads.
+Root relaxation solution time = 0.00 sec. (0.05 ticks)
+
+        Nodes                                         Cuts/
+   Node  Left     Objective  IInf  Best Integer    Best Bound    ItCnt     Gap
+
+*     0+    0                         1930.5000      173.0000            91.04%
+Found incumbent of value 1930.500000 after 0.00 sec. (0.34 ticks)
+*     0+    0                         1678.3000      173.0000            89.69%
+Found incumbent of value 1678.300000 after 0.00 sec. (0.34 ticks)
+*     0+    0                         1665.1000      173.0000            89.61%
+Found incumbent of value 1665.100000 after 0.00 sec. (0.34 ticks)
+      0     0      534.9167     3     1665.1000      534.9167       13   67.87%
+*     0+    0                          618.2500      534.9167            13.48%
+Found incumbent of value 618.250000 after 0.00 sec. (0.39 ticks)
+      0     0      541.2750     4      618.2500       Cuts: 5       20   12.45%
+*     0+    0                          593.1500      541.2750             8.75%
+Found incumbent of value 593.150000 after 0.00 sec. (0.54 ticks)
+*     0+    0                          591.4250      541.2750             8.48%
+Found incumbent of value 591.425000 after 0.00 sec. (0.61 ticks)
+      0     0      543.5504    17      591.4250       Cuts: 5       26    8.09%
+*     0+    0                          559.2500      543.5504             2.81%
+Found incumbent of value 559.250000 after 0.00 sec. (0.81 ticks)
+      0     0      543.6797    16      559.2500   ZeroHalf: 1       28    2.78%
+*     0+    0                          556.6250      543.6797             2.33%
+Found incumbent of value 556.625000 after 0.00 sec. (1.07 ticks)
+      0     0        cutoff            556.6250      556.6250       28    0.00%
+Elapsed time = 0.22 sec. (1.29 ticks, tree = 0.01 MB, solutions = 8)
+
+Zero-half cuts applied:  2
+Gomory fractional cuts applied:  5
+
+Root node processing (before b&c):
+  Real time             =    0.22 sec. (1.29 ticks)
+Parallel b&c, 32 threads:
+  Real time             =    0.00 sec. (0.00 ticks)
+  Sync time (average)   =    0.00 sec.
+  Wait time (average)   =    0.00 sec.
+                          ------------
+Total (root+branch&cut) =    0.22 sec. (1.29 ticks)
+
+MIP - Integer optimal solution:  Objective = 5.5662500000e+02
+Solution time = 0.25 sec.  Iterations = 28  Nodes = 0
+Deterministic time = 1.29 ticks    (5.16 ticks/sec)
+
