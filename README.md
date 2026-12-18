@@ -13,8 +13,7 @@ they solve models. Its running example is a stochastic lot-sizing problem,
 modelled in twelve approaches.
 
 The repository collects the example models, data, and supporting artifacts
-used by the survey. It is not a single application or a unified build: each
-example has its own language, solver, and setup requirements.
+used by the survey.
 
 ## Repository contents
 
