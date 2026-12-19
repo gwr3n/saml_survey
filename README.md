@@ -5,7 +5,7 @@
 ![Date](https://img.shields.io/badge/Date-2026--12--18-blue.svg)
 [![arXiv](https://img.shields.io/badge/arXiv-2612.28591-B31B1B.svg)](https://arxiv.org/abs/2612.28591)
 
-This repository accompanies Roberto Rossi's survey, [“A survey of AMLs in
+This repository accompanies the work [“A survey of AMLs in
 stochastic programming”](https://arxiv.org/abs/2612.28591). The paper reviews
 algebraic modelling languages (AMLs) for stochastic programming and compares
 how they represent uncertainty, decision stages and nonanticipativity, and how
